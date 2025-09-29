@@ -1,281 +1,198 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.Metrics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-List<Product> products = new List<Product>();
-products.Add(new Product("Машинка", 987, 25, Category.toys));
-products.Add(new Product("Вареник", 9999, 1, Category.food));
-products.Add(new Product("Пельмени", 222, 0, Category.food));
-products.Add(new Product("Iphone", 1111, 2, Category.electro));
-products.Add(new Product("Салат", 5, 333, Category.food));
 
+Console.Write("Введите текст на русском(минимум 100 символов): ");
+string Text = Console.ReadLine();
+while (Text.Length < 100)
+{
+    Console.WriteLine("Слишком короткий текст!");
+    Console.Write("Введите текст на русском(минимум 100 символов): ");
+    Text = Console.ReadLine();
 
-
-
+}
+string[] TextList = Text.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+List<textClass> textClasses = new List<textClass>();
 
 while (true)
 {
-    Console.WriteLine("\n=== Учет товаров: меню ===");
-    Console.WriteLine("1 - Показать все товары");
-    Console.WriteLine("2 - Добавить товар");
-    Console.WriteLine("3 - Удалить товар");
-    Console.WriteLine("4 - Заказать поставку (пополнить количество)");
-    Console.WriteLine("5 - Продать товар");
-    Console.WriteLine("6 - Поиск товаров (по коду, названию, категории)");
-    Console.WriteLine("7 - История продаж (и отмена последней продажи)");
-    Console.WriteLine("8 - Отчёт о продажах");
+    Console.WriteLine("\n=== МЕНЮ ===");
+    Console.WriteLine("1 - Количество слов в введёном тексте");
+    Console.WriteLine("2 - Самое короткое слово");
+    Console.WriteLine("3 - Количество предложений в тексте");
+    Console.WriteLine("4 - Количество гласных и согласных букв в тексте");
+    Console.WriteLine("5 - Самое длинное слово");
+    Console.WriteLine("6 - Статистика каждой буквы");
+    Console.WriteLine("7 - Ввести новый текст)");
+    //Console.WriteLine("8 - Отчёт о продажах");
     Console.WriteLine("0 - Выход");
     Console.Write("Выберите команду: ");
     string choice = Console.ReadLine().Trim();
     Console.WriteLine();
     switch (choice)
     {
-        case "1": VivodAll(products); break;
-        case "2": AddProduct(products); break;
-        case "3": RemoveProduct(products); break;
-        case "4": OrderSupply(products); break;
-        case "5": SellProduct(products); break;
-        case "6": SearchProducts(products); break;
-        case "7": //ShowSalesHistoryAndUndo(); break;
-        case "8": //PrintSalesReport(); break;
+        case "1": Console.WriteLine($"Количество слов в тексте: {TextList.Length}"); ; break;
+        case "2": Console.WriteLine($"Самое короткое слово: '{ShortWord(TextList)}' "); break;
+        case "3": Console.WriteLine($"Количество предложений в тексте: {KolvoPredl(Text)}"); ; break;
+        case "4": Console.WriteLine($"Количество гласных: {KolvoGlasn(Text)}, количество согласных: {KolvoSoglas(Text)} "); ; break;
+        case "5": Console.WriteLine($"Самое длинное слово: '{LongWord(TextList)}' "); ; break;
+        case "6":
+            foreach (var pair in Stat(Text).OrderByDescending(x => x.Value))
+            {
+                if (pair.Value > 0)
+                {
+                    Console.WriteLine($"Буква '{pair.Key}' встречается {pair.Value} раз");
+                }
+            }
+            ; break;
+        case "7": textClasses.Add(new textClass(Text, TextList.Length, ShortWord(TextList), KolvoPredl(Text), KolvoGlasn(Text), KolvoSoglas(Text), LongWord(TextList), Stat(Text))); break;
         case "0": return;
         default: Console.WriteLine("Неверная команда. Попробуйте снова."); break;
     }
 }
-
-static void VivodAll(List<Product> products)
+string ShortWord(string[] TextList)
 {
-    if (!products.Any()) { Console.WriteLine("Список товаров пуст."); return; }
-    foreach (var p in products) p.Vivod();
-}
-static string ProverName(string prompt)
-{
-    while (true)
+    string min = "   ";
+    foreach (var word in TextList)
     {
-        Console.Write(prompt);
-        string s = Console.ReadLine();
-        if (!string.IsNullOrWhiteSpace(s)) return s.Trim();
-        Console.WriteLine("Значение не может быть пустым!");
+        if (word.Length < min.Length) { min = word; break; }
+        else { continue; }
     }
+    return min;
 }
 
-static decimal ProverPrice1(string prompt)
+string LongWord(string[] TextList)
 {
-    while (true)
+    string max = " ";
+    foreach (var word in TextList)
     {
-        Console.Write(prompt);
-        string s = Console.ReadLine();
-        if (decimal.TryParse(s, out var v) && v > 0) return v;
-        Console.WriteLine("Введите корректную положительную цену (число).");
+        if (word.Length > max.Length) { max = word; }
     }
+    return max;
 }
 
-static int ProverPrice2(string prompt)
+int KolvoPredl(string Text)
 {
-    while (true)
+    char[] ABC = { 'А', 'О', 'У', 'Э', 'И', 'Ы', 'Е', 'Ё', 'Ю', 'Я', 'Б', 'В', 'Г', 'Д', 'Ж', 'З', 'Й', 'К', 'Л', 'М', 'Н', 'П', 'Р', 'С', 'Т', 'Ф', 'Х', 'Ц', 'Ч', 'Ш', 'Щ', 'Ь', 'Ъ' };
+    char[] prep = { '.', '!', '?', };
+    int count = 0;
+    for (int i = 0; i < Text.Length; i++)
     {
-        Console.Write(prompt);
-        var s = Console.ReadLine();
-        if (int.TryParse(s, out var v) && v >= 0) return v;
-        Console.WriteLine("Введите целое число >= 0.");
+        if (prep.Contains(Text[i]) && ABC.Contains(Text[i - 1])) { continue; }
+        else if (prep.Contains(Text[i])) { count++; }
     }
+
+    return count;
 }
 
-static int ProverQuant(string prompt)
+int KolvoGlasn(string Text)
 {
-    while (true)
+    char[] GlasList = { 'А', 'О', 'У', 'Э', 'И', 'Ы', 'Е', 'Ё', 'Ю', 'Я', 'а', 'о', 'у', 'з', 'и', 'ы', 'е', 'ё', 'ю', 'я' };
+    int countS = 0, countG = 0;
+    foreach (char i in Text)
     {
-        Console.Write(prompt);
-        var s = Console.ReadLine();
-        if (int.TryParse(s, out var v) && v > 0) return v;
-        Console.WriteLine("Введите целое число > 0.");
+        if (GlasList.Contains(i)) { countG++; }
     }
+    return countG;
 }
 
-
-
-
-
-static void AddProduct(List<Product> products)
+int KolvoSoglas(string Text)
 {
-    Console.Write("Введите название товара: ");
-    string name = Console.ReadLine();
-    Console.Write("Введите цену товара: ");
-    decimal price = Convert.ToDecimal(Console.ReadLine());
-    Console.Write("Введите количество товара: ");
-    int qty = Convert.ToInt32(Console.ReadLine());
-    Console.Write("Введите категорию");
-    Console.WriteLine("Доступные категории:");
-    foreach (var val in Enum.GetValues(typeof(Category)))
-        Console.WriteLine($"{(int)val} - {val}");
-    int category = Convert.ToInt32(Console.ReadLine());
-    Product prod = new Product(name, price, qty, (Category)category);
-    products.Add(prod);
-    Console.WriteLine("Товар добавлен:");
-    prod.Vivod();
-}
-
-static void RemoveProduct(List<Product> products)
-{
-    Console.WriteLine("Введите id товара для удаления");
-    int input = Convert.ToInt32(Console.ReadLine());
-
-    foreach (Product t in products.ToList())
+    char[] SoglasList = { 'Б', 'В', 'Г', 'Д', 'Ж', 'З', 'Й', 'К', 'Л', 'М', 'Н', 'П', 'Р', 'С', 'Т', 'Ф', 'Х', 'Ц', 'Ч', 'Ш', 'Щ', 'Ь', 'Ъ',
+    'б', 'в', 'г', 'д', 'ж', 'з', 'й', 'к', 'л', 'м', 'н', 'п', 'р', 'с', 'т', 'ф', 'х', 'ц', 'ч', 'ш', 'щ', 'ь', 'ъ' };
+    int countS = 0, countG = 0;
+    foreach (char i in Text)
     {
-        if (t.id == input)
+
+        if (SoglasList.Contains(i)) { countS++; }
+    }
+    return countS;
+}
+
+
+Dictionary<char, int> Stat(string Text)
+{
+    Dictionary<char, int> stat = new Dictionary<char, int>() {
+        {'А', 0 },
+        {'Б',0},
+        {'В',0},
+        {'Г',0},
+        {'Д',0},
+        {'Е',0},
+        {'Ё',0},
+        {'Ж',0},
+        {'З',0},
+        {'И',0},
+        {'Й',0},
+        {'К',0},
+        {'Л',0},
+        {'М',0},
+        {'Н',0},
+        {'О',0},
+        {'П',0},
+        {'Р',0},
+        {'С',0},
+        {'Т',0},
+        {'У',0},
+        {'Ф',0},
+        {'Х',0},
+        {'Ц',0},
+        {'Ч',0},
+        {'Ш',0},
+        {'Щ',0},
+        {'Ъ',0},
+        {'Ы',0},
+        {'Ь',0},
+        {'Э',0},
+        {'Ю',0},
+        {'Я',0},
+
+
+    };
+    foreach (char c in Text.ToUpper())
+    {
+        if (stat.ContainsKey(c))
         {
-            products.Remove(t);
-        }
-
-    }
-}
-
-
-static void OrderSupply(List<Product> products)
-{
-    bool flag = true;
-    Console.WriteLine("Напишите id уже добавленного товар,на который вы хотите оформить поставку");
-    int temp = Convert.ToInt32(Console.ReadLine());
-    foreach (Product t in products)
-    {
-        if (temp == t.id)
-        {
-            Console.WriteLine("напиишите колличество товара который хотите заказать");
-            int temp1 = Convert.ToInt32(Console.ReadLine());
-            t.quantity += temp1;
-            flag = false;
-        }
-    }
-    if (flag)
-    {
-        Console.WriteLine("вашего товара не нашлось в списке(");
-    }
-}
-
-static void SellProduct(List<Product> products)
-{
-    Console.WriteLine("Напишите уже добавленный товар,который вы хотите продать");
-    string temp = Console.ReadLine();
-    foreach (Product t in products)
-    {
-        if (temp == t.Name)
-        {
-            Console.WriteLine("напиишите колличество товара который хотите продать");
-            int temp1 = Convert.ToInt32(Console.ReadLine());
-            if (t.quantity >= temp1)
-            {
-                t.quantity -= temp1;
-            }
-            else
-            {
-                Console.WriteLine("вашего товара недостаточно в наличии");
-            }
-        }
-        else
-        {
-            Console.WriteLine("вашего товара не нашлось в списке(");
+            stat[c]++;
         }
     }
-}
-
-static void SearchProducts(List<Product> products)
-{
-    Console.WriteLine("Введите поиск по какому признаку вы хотите осуществить\n" +
-  "id-1\n" +
-  "name-2\n" +
-  "category-3\n");
-    int temp3 = Convert.ToInt32(Console.ReadLine());
-    switch (temp3)
+    foreach (var pair in stat.OrderByDescending(x => x.Value))
     {
-        case 1:
-            poiskID();
-            break;
-        case 2:
-            poiskName();
-            break;
-        case 3:
-            poiskKategory();
-            break;
-    }
-
-    void poiskID()
-    {
-        bool flag = true;
-        Console.WriteLine("Введите id товара");
-        int temp = Convert.ToInt32(Console.ReadLine());
-        foreach (Product t in products)
+        if (pair.Value > 0)
         {
-            if (t.id == temp)
-            {
-                Console.WriteLine($"{t.Name}, {t.id}, {t.price}, {t.quantity},{t.InStock},{t.Category}");
-                flag = false;
-            }
-
-            if (flag) { Console.WriteLine("товар не найден"); }
+            Console.WriteLine($"Буква '{pair.Key}' встречается {pair.Value} раз");
         }
     }
-    void poiskName()
-    {
-        bool flag = true;
-        Console.WriteLine("Введите навзание товара");
-        string temp = Console.ReadLine();
-        foreach (Product t in products)
-        {
-            if (t.Name == temp)
-            {
-                Console.WriteLine($"{t.Name}, {t.id}, {t.price}, {t.quantity},{t.InStock},{t.Category}");
-            }
-
-        }
-        if (flag) { Console.WriteLine("товар не найден"); }
-
-    }
-
-    void poiskKategory()
-    {
-        bool flag = true;
-        Console.WriteLine("выберете категорию water=1,\r\n snack=2,\r\n chebumany=3");
-        int temp = Convert.ToInt32(Console.ReadLine());
-        foreach (Product t in products)
-        {
-            if (t.Category == (Category)temp)
-            {
-                Console.WriteLine($"{t.Name}, {t.id}, {t.price}, {t.quantity},{t.InStock},{t.Category}");
-            }
-        }
-        if (flag) { Console.WriteLine("товар не найден"); }
-
-    }
-}
-public enum Category
-{
-    food = 0,
-    toys = 1,
-    electro = 2
+    return stat;
 }
 
-public class Product
+public class textClass
 {
     static public int ids = 0;
-    public int id { get; }
-    public string Name { get; set; }
-    public decimal price { get; set; }
-    public int quantity { get; set; }
-    public bool InStock => quantity > 0;
-    public Category Category { get; set; }
+    public int id;
+    public string text;
+    public int countWords;
+    public string shortWord;
+    public int countPredl;
+    public int countGlas;
+    public int countSogl;
+    public string longWord;
+    public Dictionary<char, int> Statics;
 
-    public Product(string n, decimal p, int q, Category category)
+    public textClass(string Text, int countWords, string shortWord, int countPredl, int countGlas, int countSogl, string longWord, Dictionary<char, int> Statics)
     {
-        if (string.IsNullOrWhiteSpace(n)) throw new ArgumentException("Название товара не должно быть пустым");
-        if (p <= 0) throw new ArgumentException("Цена должна быть положительной");
-        if (q < 0) throw new ArgumentException("Количество не может быть отрицательным");
         ids += 1;
         id += ids;
-        Name = n.Trim();
-        price = p;
-        quantity = q;
-        Category = category;
+        this.text = text;
+        this.countWords = countWords;
+        this.shortWord = shortWord;
+        this.countPredl = countPredl;
+        this.countGlas = countGlas;
+        this.countSogl = countSogl;
+        this.longWord = longWord;
+        this.Statics = Statics;
     }
-    public void Vivod() { Console.WriteLine($"ID: {id} | Название: {Name} | Цена: {price:F2} | Количество {quantity} В наличии: {(InStock ? "Да" : "Нет")} | Категория: {Category} "); }
 }

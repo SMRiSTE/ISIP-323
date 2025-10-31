@@ -356,3 +356,4 @@ class Course
 
     public string GetTeacherName() => Teacher.FIO;
 }
+

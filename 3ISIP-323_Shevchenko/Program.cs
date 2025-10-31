@@ -1,198 +1,358 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics.Metrics;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-Console.Write("Введите текст на русском(минимум 100 символов): ");
-string Text = Console.ReadLine();
-while (Text.Length < 100)
+List<Person> people = new List<Person>();
+List<Teacher> prepods = new List<Teacher>();
+List<Student> students = new List<Student>();
+Dictionary<Course, List<Student>> cour_stud = new Dictionary<Course, List<Student>>();
+
+void add_Teacher(List<Teacher> prepods, List<Person> people)
 {
-    Console.WriteLine("Слишком короткий текст!");
-    Console.Write("Введите текст на русском(минимум 100 символов): ");
-    Text = Console.ReadLine();
+    Console.WriteLine("Введите имя преподавателя: ");
+    string name = Console.ReadLine()?.Trim();
+    if (string.IsNullOrEmpty(name)) { Console.WriteLine("Имя не может быть пустым!"); return; }
 
+    Console.WriteLine("Введите возраст: ");
+    if (!int.TryParse(Console.ReadLine(), out int age))
+    {
+        Console.WriteLine("Возраст должен быть числом!");
+        return;
+    }
+
+    Console.WriteLine("Введите опыт работы (в годах): ");
+    if (!int.TryParse(Console.ReadLine(), out int exp))
+    {
+        Console.WriteLine("Опыт должен быть числом!");
+        return;
+    }
+
+    Teacher newPrepod = new Teacher(name, age, exp);
+    prepods.Add(newPrepod);
+    people.Add(newPrepod);
+
+    Console.WriteLine("Преподаватель успешно добавлен!\n");
 }
-string[] TextList = Text.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-List<textClass> textClasses = new List<textClass>();
 
+void add_Student(List<Student> students, List<Person> people)
+{
+    Console.WriteLine("Введите имя студента: ");
+    string name = Console.ReadLine()?.Trim();
+    if (string.IsNullOrEmpty(name)) { Console.WriteLine("Имя не может быть пустым!"); return; }
+
+    Console.WriteLine("Введите курс (номер): ");
+    if (!int.TryParse(Console.ReadLine(), out int course))
+    {
+        Console.WriteLine("Номер курса должен быть числом!");
+        return;
+    }
+
+    Console.WriteLine("Введите возраст: ");
+    if (!int.TryParse(Console.ReadLine(), out int age))
+    {
+        Console.WriteLine("Возраст должен быть числом!");
+        return;
+    }
+
+    Student newStudent = new Student(name, age, course);
+    students.Add(newStudent);
+    people.Add(newStudent);
+
+    Console.WriteLine("Студент успешно добавлен!\n");
+}
+
+void sign_up(List<Student> students, Dictionary<Course, List<Student>> cour_stud)
+{
+    if (students.Count == 0)
+    {
+        Console.WriteLine("Сначала добавьте студентов!");
+        return;
+    }
+
+    if (cour_stud.Count == 0)
+    {
+        Console.WriteLine("Сначала добавьте курсы!");
+        return;
+    }
+
+    Console.Write("Введите ID студента: ");
+    if (!int.TryParse(Console.ReadLine(), out int id))
+    {
+        Console.WriteLine("ID должен быть числом!");
+        return;
+    }
+
+    Student temp = students.FirstOrDefault(s => s.ID == id);
+    if (temp == null)
+    {
+        Console.WriteLine("Студент не найден!");
+        return;
+    }
+
+    Console.Write("Введите название курса: ");
+    string courseName = Console.ReadLine()?.Trim();
+    if (string.IsNullOrEmpty(courseName))
+    {
+        Console.WriteLine("Название курса не может быть пустым!");
+        return;
+    }
+
+    foreach (var key in cour_stud.Keys)
+    {
+        if (key.NameCourse.Equals(courseName, StringComparison.OrdinalIgnoreCase))
+        {
+            if (!cour_stud[key].Contains(temp))
+            {
+                cour_stud[key].Add(temp);
+                Console.WriteLine("Студент успешно записан на курс!");
+            }
+            else
+            {
+                Console.WriteLine("Этот студент уже записан на данный курс!");
+            }
+            return;
+        }
+    }
+
+    Console.WriteLine("Курс не найден!");
+}
+
+void add_course(List<Teacher> prepods)
+{
+    if (prepods.Count == 0)
+    {
+        Console.WriteLine("Сначала добавьте преподавателя!");
+        return;
+    }
+
+    Console.WriteLine("Введите название курса: ");
+    string name = Console.ReadLine()?.Trim();
+    if (string.IsNullOrEmpty(name))
+    {
+        Console.WriteLine("Название курса не может быть пустым!");
+        return;
+    }
+
+    Console.WriteLine("Введите время проведения: ");
+    string time = Console.ReadLine()?.Trim();
+    if (string.IsNullOrEmpty(time))
+    {
+        Console.WriteLine("Время не может быть пустым!");
+        return;
+    }
+
+    Console.WriteLine("Введите ID преподавателя: ");
+    if (!int.TryParse(Console.ReadLine(), out int ID))
+    {
+        Console.WriteLine("ID должен быть числом!");
+        return;
+    }
+
+    Teacher foundPrepod = prepods.FirstOrDefault(p => p.ID == ID);
+    if (foundPrepod == null)
+    {
+        Console.WriteLine("Преподаватель не найден!");
+        return;
+    }
+
+    Course newCourse = new Course(name, time, foundPrepod);
+    cour_stud.Add(newCourse, new List<Student>());
+    Console.WriteLine("Курс успешно добавлен!\n");
+}
+
+void print_students(List<Student> students)
+{
+    if (students.Count == 0)
+    {
+        Console.WriteLine("Студентов пока нет!");
+        return;
+    }
+
+    Console.WriteLine("Список студентов:\n");
+    foreach (var s in students)
+        s.Print();
+}
+
+void print_teachers(List<Teacher> prepods)
+{
+    if (prepods.Count == 0)
+    {
+        Console.WriteLine("Преподавателей пока нет!");
+        return;
+    }
+
+    Console.WriteLine("Список преподавателей:\n");
+    foreach (var t in prepods)
+        t.Print();
+}
+
+void print_courses(Dictionary<Course, List<Student>> cour_stud)
+{
+    if (cour_stud.Count == 0)
+    {
+        Console.WriteLine("Курсов пока нет!");
+        return;
+    }
+
+    foreach (var pair in cour_stud)
+    {
+        Console.WriteLine($"Курс: {pair.Key.NameCourse}");
+        Console.WriteLine($"Преподаватель: {pair.Key.GetTeacherName()}");
+        Console.WriteLine("Студенты:");
+        if (pair.Value.Count == 0)
+            Console.WriteLine("  Пока никто не записан.");
+        else
+            foreach (var s in pair.Value)
+                Console.WriteLine($"  {s.ID}: {s.FIO}");
+        Console.WriteLine();
+    }
+}
+
+// ---------- Главное меню ----------
 while (true)
 {
-    Console.WriteLine("\n=== МЕНЮ ===");
-    Console.WriteLine("1 - Количество слов в введёном тексте");
-    Console.WriteLine("2 - Самое короткое слово");
-    Console.WriteLine("3 - Количество предложений в тексте");
-    Console.WriteLine("4 - Количество гласных и согласных букв в тексте");
-    Console.WriteLine("5 - Самое длинное слово");
-    Console.WriteLine("6 - Статистика каждой буквы");
-    Console.WriteLine("7 - Ввести новый текст)");
-    //Console.WriteLine("8 - Отчёт о продажах");
+    Console.WriteLine("\n-------------------- МЕНЮ ------------------");
+    Console.WriteLine("1 - Работа со студентами");
+    Console.WriteLine("2 - Работа с преподавателями");
+    Console.WriteLine("3 - Работа с курсами");
     Console.WriteLine("0 - Выход");
-    Console.Write("Выберите команду: ");
-    string choice = Console.ReadLine().Trim();
-    Console.WriteLine();
+    Console.WriteLine("-------------------------------------------");
+    Console.Write("Выберите пункт: ");
+    string choice = Console.ReadLine()?.Trim();
+
     switch (choice)
     {
-        case "1": Console.WriteLine($"Количество слов в тексте: {TextList.Length}"); ; break;
-        case "2": Console.WriteLine($"Самое короткое слово: '{ShortWord(TextList)}' "); break;
-        case "3": Console.WriteLine($"Количество предложений в тексте: {KolvoPredl(Text)}"); ; break;
-        case "4": Console.WriteLine($"Количество гласных: {KolvoGlasn(Text)}, количество согласных: {KolvoSoglas(Text)} "); ; break;
-        case "5": Console.WriteLine($"Самое длинное слово: '{LongWord(TextList)}' "); ; break;
-        case "6":
-            foreach (var pair in Stat(Text).OrderByDescending(x => x.Value))
+        case "1":
+            while (true)
             {
-                if (pair.Value > 0)
-                {
-                    Console.WriteLine($"Буква '{pair.Key}' встречается {pair.Value} раз");
-                }
+                Console.WriteLine("\n------ МЕНЮ СТУДЕНТОВ ------");
+                Console.WriteLine("1 - Добавить студента");
+                Console.WriteLine("2 - Записать студента на курс");
+                Console.WriteLine("3 - Вывести всех студентов");
+                Console.WriteLine("0 - Назад");
+                Console.Write("Выберите пункт: ");
+                string c = Console.ReadLine()?.Trim();
+
+                if (c == "0") break;
+                else if (c == "1") add_Student(students, people);
+                else if (c == "2") sign_up(students, cour_stud);
+                else if (c == "3") print_students(students);
+                else Console.WriteLine("Такой команды нет!");
             }
-            ; break;
-        case "7": textClasses.Add(new textClass(Text, TextList.Length, ShortWord(TextList), KolvoPredl(Text), KolvoGlasn(Text), KolvoSoglas(Text), LongWord(TextList), Stat(Text))); break;
-        case "0": return;
-        default: Console.WriteLine("Неверная команда. Попробуйте снова."); break;
+            break;
+
+        case "2":
+            while (true)
+            {
+                Console.WriteLine("\n------ МЕНЮ ПРЕПОДАВАТЕЛЕЙ ------");
+                Console.WriteLine("1 - Добавить преподавателя");
+                Console.WriteLine("2 - Показать всех преподавателей");
+                Console.WriteLine("0 - Назад");
+                Console.Write("Выберите пункт: ");
+                string c = Console.ReadLine()?.Trim();
+
+                if (c == "0") break;
+                else if (c == "1") add_Teacher(prepods, people);
+                else if (c == "2") print_teachers(prepods);
+                else Console.WriteLine("Такой команды нет!");
+            }
+            break;
+
+        case "3":
+            while (true)
+            {
+                Console.WriteLine("\n------ МЕНЮ КУРСОВ ------");
+                Console.WriteLine("1 - Добавить курс");
+                Console.WriteLine("2 - Показать курсы и студентов");
+                Console.WriteLine("0 - Назад");
+                Console.Write("Выберите пункт: ");
+                string c = Console.ReadLine()?.Trim();
+
+                if (c == "0") break;
+                else if (c == "1") add_course(prepods);
+                else if (c == "2") print_courses(cour_stud);
+                else Console.WriteLine("Такой команды нет!");
+            }
+            break;
+
+        case "0":
+            Console.WriteLine("Завершение программы...");
+            return;
+
+        default:
+            Console.WriteLine("Такой команды нет, попробуйте ещё раз!");
+            break;
     }
 }
-string ShortWord(string[] TextList)
+
+// ---------- Классы ----------
+class Person
 {
-    string min = "   ";
-    foreach (var word in TextList)
+    public string FIO { get; private set; }
+    private int Age;
+    private static int ids = 0;
+    public int ID { get; private set; }
+
+    public Person(string fio, int age)
     {
-        if (word.Length < min.Length) { min = word; break; }
-        else { continue; }
+        ids++;
+        ID = ids;
+        FIO = fio;
+        Age = age;
     }
-    return min;
+
+    public virtual void Print()
+    {
+        Console.WriteLine($"ID: {ID}, ФИО: {FIO}, Возраст: {Age}");
+    }
 }
 
-string LongWord(string[] TextList)
+class Student : Person
 {
-    string max = " ";
-    foreach (var word in TextList)
+    private int CourseNumber { get; set; }
+
+    public Student(string fio, int age, int courseNumber) : base(fio, age)
     {
-        if (word.Length > max.Length) { max = word; }
+        CourseNumber = courseNumber;
     }
-    return max;
+
+    public override void Print()
+    {
+        Console.WriteLine("Студент:");
+        base.Print();
+        Console.WriteLine($"Курс обучения: {CourseNumber}\n");
+    }
 }
 
-int KolvoPredl(string Text)
+class Teacher : Person
 {
-    char[] ABC = { 'А', 'О', 'У', 'Э', 'И', 'Ы', 'Е', 'Ё', 'Ю', 'Я', 'Б', 'В', 'Г', 'Д', 'Ж', 'З', 'Й', 'К', 'Л', 'М', 'Н', 'П', 'Р', 'С', 'Т', 'Ф', 'Х', 'Ц', 'Ч', 'Ш', 'Щ', 'Ь', 'Ъ' };
-    char[] prep = { '.', '!', '?', };
-    int count = 0;
-    for (int i = 0; i < Text.Length; i++)
+    public int Exp { get; private set; }
+
+    public Teacher(string fio, int age, int exp) : base(fio, age)
     {
-        if (prep.Contains(Text[i]) && ABC.Contains(Text[i - 1])) { continue; }
-        else if (prep.Contains(Text[i])) { count++; }
+        Exp = exp;
     }
 
-    return count;
+    public override void Print()
+    {
+        Console.WriteLine("Преподаватель:");
+        base.Print();
+        Console.WriteLine($"Опыт работы: {Exp} лет\n");
+    }
 }
 
-int KolvoGlasn(string Text)
+class Course
 {
-    char[] GlasList = { 'А', 'О', 'У', 'Э', 'И', 'Ы', 'Е', 'Ё', 'Ю', 'Я', 'а', 'о', 'у', 'з', 'и', 'ы', 'е', 'ё', 'ю', 'я' };
-    int countS = 0, countG = 0;
-    foreach (char i in Text)
+    public string NameCourse { get; private set; }
+    private string Time { get; set; }
+    private Teacher Teacher { get; set; }
+
+    public Course(string name_cour, string time, Teacher teacher)
     {
-        if (GlasList.Contains(i)) { countG++; }
+        NameCourse = name_cour;
+        Time = time;
+        Teacher = teacher;
     }
-    return countG;
-}
 
-int KolvoSoglas(string Text)
-{
-    char[] SoglasList = { 'Б', 'В', 'Г', 'Д', 'Ж', 'З', 'Й', 'К', 'Л', 'М', 'Н', 'П', 'Р', 'С', 'Т', 'Ф', 'Х', 'Ц', 'Ч', 'Ш', 'Щ', 'Ь', 'Ъ',
-    'б', 'в', 'г', 'д', 'ж', 'з', 'й', 'к', 'л', 'м', 'н', 'п', 'р', 'с', 'т', 'ф', 'х', 'ц', 'ч', 'ш', 'щ', 'ь', 'ъ' };
-    int countS = 0, countG = 0;
-    foreach (char i in Text)
-    {
-
-        if (SoglasList.Contains(i)) { countS++; }
-    }
-    return countS;
-}
-
-
-Dictionary<char, int> Stat(string Text)
-{
-    Dictionary<char, int> stat = new Dictionary<char, int>() {
-        {'А', 0 },
-        {'Б',0},
-        {'В',0},
-        {'Г',0},
-        {'Д',0},
-        {'Е',0},
-        {'Ё',0},
-        {'Ж',0},
-        {'З',0},
-        {'И',0},
-        {'Й',0},
-        {'К',0},
-        {'Л',0},
-        {'М',0},
-        {'Н',0},
-        {'О',0},
-        {'П',0},
-        {'Р',0},
-        {'С',0},
-        {'Т',0},
-        {'У',0},
-        {'Ф',0},
-        {'Х',0},
-        {'Ц',0},
-        {'Ч',0},
-        {'Ш',0},
-        {'Щ',0},
-        {'Ъ',0},
-        {'Ы',0},
-        {'Ь',0},
-        {'Э',0},
-        {'Ю',0},
-        {'Я',0},
-
-
-    };
-    foreach (char c in Text.ToUpper())
-    {
-        if (stat.ContainsKey(c))
-        {
-            stat[c]++;
-        }
-    }
-    foreach (var pair in stat.OrderByDescending(x => x.Value))
-    {
-        if (pair.Value > 0)
-        {
-            Console.WriteLine($"Буква '{pair.Key}' встречается {pair.Value} раз");
-        }
-    }
-    return stat;
-}
-
-public class textClass
-{
-    static public int ids = 0;
-    public int id;
-    public string text;
-    public int countWords;
-    public string shortWord;
-    public int countPredl;
-    public int countGlas;
-    public int countSogl;
-    public string longWord;
-    public Dictionary<char, int> Statics;
-
-    public textClass(string Text, int countWords, string shortWord, int countPredl, int countGlas, int countSogl, string longWord, Dictionary<char, int> Statics)
-    {
-        ids += 1;
-        id += ids;
-        this.text = text;
-        this.countWords = countWords;
-        this.shortWord = shortWord;
-        this.countPredl = countPredl;
-        this.countGlas = countGlas;
-        this.countSogl = countSogl;
-        this.longWord = longWord;
-        this.Statics = Statics;
-    }
+    public string GetTeacherName() => Teacher.FIO;
 }
